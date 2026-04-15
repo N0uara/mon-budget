@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Budget</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="container">
+      <div class="header-inner">
+        <div class="header-logo">
+          <span class="header-icon">💰</span>
+          <h1 class="header-title">Mon Budget</h1>
+        </div>
+        <p class="header-subtitle">Gérez vos finances simplement</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ── TABLEAU DE BORD ───────────────────────────────────── -->
+    <section id="section-dashboard" class="section">
+      <h2 class="section-title">Tableau de bord</h2>
+      <div class="grid-dashboard">
+
+        <!-- Solde actuel -->
+        <div class="card card--balance" id="balance-card">
+          <p class="card-label">Solde actuel</p>
+          <p class="balance-amount" id="balance-amount">0,00 €</p>
+          <div class="balance-meta">
+            <span class="balance-meta-item balance-meta-item--income">
+              <span class="balance-meta-label">Revenus</span>
+              <span class="balance-meta-value" id="total-income">0,00 €</span>
+            </span>
+            <span class="balance-divider"></span>
+            <span class="balance-meta-item balance-meta-item--expense">
+              <span class="balance-meta-label">Dépenses</span>
+              <span class="balance-meta-value" id="total-expense">0,00 €</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Graphique donut -->
+        <div class="card card--chart" id="chart-card">
+          <p class="card-label">Répartition des dépenses</p>
+          <div class="chart-wrapper">
+            <canvas id="budget-chart" width="200" height="200"
+                    aria-label="Graphique de répartition des dépenses par catégorie"
+                    role="img"></canvas>
+          </div>
+          <ul id="chart-legend" class="chart-legend"></ul>
+        </div>
+
+        <!-- Résumé par catégorie -->
+        <div class="card card--summary" id="summary-card">
+          <p class="card-label">Résumé mensuel</p>
+          <div id="summary-stats" class="summary-stats">
+            <p class="empty-state empty-state--small">Aucune transaction ce mois-ci.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── FORMULAIRE D'AJOUT ─────────────────────────────────── -->
+    <section id="section-form" class="section">
+      <h2 class="section-title">Ajouter une transaction</h2>
+      <div class="card">
+        <div id="form-feedback" class="form-feedback" aria-live="polite"></div>
+
+        <form id="form-add-transaction" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tx-type">Type</label>
+              <div class="select-wrapper">
+                <select id="tx-type" name="type" required>
+                  <option value="expense">💸 Dépense</option>
+                  <option value="income">💵 Revenu</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="tx-amount">Montant (€)</label>
+              <input type="number" id="tx-amount" name="amount"
+                     min="0.01" step="0.01" placeholder="0,00" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" id="group-category">
+              <label for="tx-category">Catégorie</label>
+              <div class="select-wrapper">
+                <select id="tx-category" name="category">
+                  <option value="Alimentation">🛒 Alimentation</option>
+                  <option value="Logement">🏠 Logement</option>
+                  <option value="Transport">🚗 Transport</option>
+                  <option value="Loisirs">🎭 Loisirs</option>
+                  <option value="Santé">🏥 Santé</option>
+                  <option value="Autres">📦 Autres</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="tx-date">Date</label>
+              <input type="date" id="tx-date" name="date" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="tx-description">Description <span class="optional">(optionnel)</span></label>
+            <input type="text" id="tx-description" name="description"
+                   maxlength="100" placeholder="Ex : Courses du week-end">
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary">
+              <span class="btn-icon">+</span> Ajouter
+            </button>
+            <button type="reset" class="btn btn--ghost">Réinitialiser</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ── HISTORIQUE ─────────────────────────────────────────── -->
+    <section id="section-history" class="section">
+      <div class="history-header">
+        <h2 class="section-title">Historique des transactions</h2>
+        <span class="tx-count" id="tx-count">0 transaction</span>
+      </div>
+
+      <!-- Barre de filtres -->
+      <div class="filters-bar card">
+        <div class="filter-group">
+          <label for="filter-type" class="filter-label">Type</label>
+          <div class="select-wrapper">
+            <select id="filter-type" class="filter-select">
+              <option value="all">Tous</option>
+              <option value="expense">Dépenses</option>
+              <option value="income">Revenus</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label for="filter-category" class="filter-label">Catégorie</label>
+          <div class="select-wrapper">
+            <select id="filter-category" class="filter-select">
+              <option value="all">Toutes</option>
+              <option value="Alimentation">Alimentation</option>
+              <option value="Logement">Logement</option>
+              <option value="Transport">Transport</option>
+              <option value="Loisirs">Loisirs</option>
+              <option value="Santé">Santé</option>
+              <option value="Autres">Autres</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label for="filter-date-from" class="filter-label">Du</label>
+          <input type="date" id="filter-date-from" class="filter-input">
+        </div>
+
+        <div class="filter-group">
+          <label for="filter-date-to" class="filter-label">Au</label>
+          <input type="date" id="filter-date-to" class="filter-input">
+        </div>
+
+        <button id="btn-reset-filters" class="btn btn--ghost btn--small">
+          ↺ Réinitialiser
+        </button>
+      </div>
+
+      <!-- Liste des transactions -->
+      <ul id="transaction-list" class="transaction-list" aria-label="Liste des transactions">
+        <li class="empty-state">
+          <span class="empty-icon">📋</span>
+          <p>Aucune transaction pour le moment.</p>
+          <p class="text-muted">Ajoutez votre première transaction ci-dessus.</p>
+        </li>
+      </ul>
+
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>Mon Budget &mdash; Toutes vos données restent sur votre appareil.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts dans l'ordre de dépendance -->
+  <script src="js/data.js"></script>
+  <script src="js/filters.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
